@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作队宣传报道展示</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif}
+        :root{--red:#b81c22;--lightred:#fff4f4;--text:#222;--gray:#666}
+        header{background:linear-gradient(135deg,#b81c22,#e83038);color:#fff;text-align:center;padding:40px 20px}
+        header h1{font-size: clamp(1.6rem,4vw,2.4rem);margin-bottom:10px}
+        header p{opacity:0.9;font-size:1rem}
+        .container{max-width:1200px;margin:0 auto;padding:30px 20px}
+        .card{background:#fff;border-radius:12px;box-shadow:0 3px 12px #00000015;padding:28px;margin-bottom:30px}
+        .title{display:flex;align-items:center;margin-bottom:20px}
+        .title span{display:inline-block;width:6px;height:24px;background:var(--red);margin-right:10px}
+        .title h2{font-size:1.4rem;color:#222}
+        /* 数据看板 */
+        .data-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:15px}
+        .data-item{background:var(--lightred);text-align:center;padding:20px;border-radius:10px}
+        .data-item strong{display:block;font-size:2rem;color:var(--red)}
+        /* 台账表格 */
+        .table-wrap{overflow-x:auto;margin-top:15px}
+        table{width:100%;border-collapse:collapse}
+        th,td{border:1px solid #ddd;padding:12px;text-align:center;font-size:0.95rem}
+        th{background:#f8e9e9;color:#222}
+        a{color:#b81c22;text-decoration:underline}
+        .form-row{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}
+        input{padding:9px 12px;border:1px solid #ccc;border-radius:6px;flex:1;min-width:140px}
+        .btn-add{background:var(--red);color:#fff;border:none;padding:9px 18px;border-radius:6px;cursor:pointer}
+        .btn-del{background:#777;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer}
+        footer{text-align:center;padding:30px;color:#666;font-size:0.9rem;background:#f5f5f5;margin-top:40px}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>工作队宣传报道展示平台</h1>
+        <p>记录工作动态 · 汇集宣传声音 · 展示履职成效</p >
+    </header>
+    <div class="container">
+        <!-- 工作队简介 -->
+        <section class="card">
+            <div class="title">
+                <span></span>
+                <h2>工作队简介</h2>
+            </div>
+            <p style="line-height:1.8;color:#444">
+                工作队扎根基层，聚焦重点任务，扎实开展各项帮扶工作。积极对接各级媒体，讲好基层一线故事，及时展示工作推进成效。
+            </p >
+        </section>
+
+        <!-- 成果看板 -->
+        <section class="card">
+            <div class="title">
+                <span></span>
+                <h2>工作成效看板</h2>
+            </div>
+            <div class="data-board">
+                <div class="data-item">
+                    <strong id="totalNum">0</strong>
+                    <p>宣传报道篇数</p >
+                </div>
+                <div class="data-item">
+                    <strong>XX</strong>
+                    <p>开展活动次数</p >
+                </div>
+                <div class="data-item">
+                    <strong>XX</strong>
+                    <p>走访群众户数</p >
+                </div>
+                <div class="data-item">
+                    <strong>XX</strong>
+                    <p>落地实事项目</p >
+                </div>
+            </div>
+        </section>
+
+        <!-- 宣传报道台账 -->
+        <section class="card">
+            <div class="title">
+                <span></span>
+                <h2>宣传报道台账</h2>
+            </div>
+            <div class="form-row">
+                <input id="inpAuthor" placeholder="作者">
+                <input id="inpMedia" placeholder="媒体">
+                <input id="inpUrl" placeholder="宣传报道网址">
+                <button class="btn-add" onclick="addRecord()">添加记录</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>作者</th>
+                            <th>媒体</th>
+                            <th>宣传报道网址</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- 记录渲染区域 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 工作动态 -->
+        <section class="card">
+            <div class="title">
+                <span></span>
+                <h2>近期工作动态</h2>
+            </div>
+            <ul style="padding-left:20px;line-height:2;color:#444">
+                <li>深入一线开展调研走访，倾听群众诉求</li>
+                <li>积极对接媒体，推送工作队履职相关宣传素材</li>
+                <li>持续推进各项重点任务落地见效</li>
+            </ul>
+        </section>
+    </div>
+    <footer>
+        <p>工作队宣传展示平台 · 动态更新</p >
+    </footer>
+
+    <script>
+        // 本地存储
+        let list = JSON.parse(localStorage.getItem("reportData")) || [];
+        function render(){
+            const tbody = document.getElementById("tableBody");
+            tbody.innerHTML = "";
+            list.forEach((item,idx)=>{
+                let tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${idx+1}</td>
+                    <td>${item.author}</td>
+                    <td>${item.media}</td>
+                    <td><a href=" " target="_blank">${item.url}</a ></td>
+                    <td><button class="btn-del" onclick="delRecord(${idx})">删除</button></td>
+                `;
+                tbody.appendChild(tr);
+            })
+            document.getElementById("totalNum").innerText = list.length;
+        }
+        function save(){
+            localStorage.setItem("reportData",JSON.stringify(list));
+        }
+        function addRecord(){
+            let a = document.getElementById("inpAuthor").value.trim();
+            let m = document.getElementById("inpMedia").value.trim();
+            let u = document.getElementById("inpUrl").value.trim();
+            if(!a||!m||!u){alert("全部内容不能为空！");return}
+            list.push({author:a,media:m,url:u});
+            save();render();
+            //清空
+            document.getElementById("inpAuthor").value = "";
+            document.getElementById("inpMedia").value = "";
+            document.getElementById("inpUrl").value = "";
+        }
+        function delRecord(i){
+            list.splice(i,1);save();render();
+        }
+        render();
+    </script>
+</body>
+</html>
